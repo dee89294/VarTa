@@ -31,7 +31,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen varta-canvas flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#F7F8FC]/90 backdrop-blur-xl border-b border-[#E6E8F2]">
+      <header className="sticky top-0 z-30 bg-white/60 backdrop-blur-2xl border-b border-white/75 shadow-[0_8px_28px_-14px_rgba(30,36,78,0.12)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link to="/dashboard" className="inline-flex items-center gap-2.5 shrink-0">
@@ -53,7 +53,7 @@ export function AppShell() {
                         'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all',
                         isActive
                           ? 'bg-[#15161C] text-white shadow-xs'
-                          : 'text-[#5E647B] hover:text-[#151722] hover:bg-white'
+                          : 'text-[#5E647B] hover:text-[#151722] hover:bg-white/75'
                       )
                     }
                   >
@@ -66,7 +66,7 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E5E8F2]">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/80 shadow-2xs">
               <Avatar name={displayName} size="sm" shape="circle" />
               <span className="text-xs font-semibold text-[#151722] max-w-[140px] truncate">{displayName}</span>
             </div>
@@ -74,7 +74,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-rose-50 border border-[#E5E8F2] hover:border-rose-200 text-xs font-semibold text-[#454A62] hover:text-rose-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/70 hover:bg-rose-50/90 backdrop-blur-md border border-white/80 hover:border-rose-200 text-xs font-semibold text-[#454A62] hover:text-rose-700 transition-colors cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Logout</span>
@@ -83,7 +83,7 @@ export function AppShell() {
         </div>
 
         {/* Mobile Nav Bar */}
-        <div className="md:hidden border-t border-[#ECEDF5] px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <div className="md:hidden border-t border-white/60 px-4 py-2 flex items-center gap-2 overflow-x-auto">
           {navItems.map((item) => {
             const Icon = item.icon
             return (
@@ -93,7 +93,7 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cn(
                     'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors',
-                    isActive ? 'bg-[#15161C] text-white' : 'bg-white text-[#5E647B] border border-[#E6E8F2]'
+                    isActive ? 'bg-[#15161C] text-white' : 'bg-white/70 text-[#5E647B] border border-white/80'
                   )
                 }
               >

@@ -89,7 +89,7 @@ export function LoginPage() {
       const cleanEmail = forgotEmail.trim().toLowerCase()
       const res = await invokeEdgeFunction<{ ok: boolean; message?: string }>(
         'auth-email',
-        { email: cleanEmail },
+        { action: 'recovery', email: cleanEmail, app_origin: window.location.origin },
         false
       )
       setForgotSentMessage(

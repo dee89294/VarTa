@@ -52,16 +52,16 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={`relative z-10 w-full ${maxWidth} bg-white rounded-3xl shadow-[0_28px_70px_-15px_rgba(23,26,56,0.22)] border border-[#E6E8F2] overflow-hidden my-8`}
+            className={`relative z-10 w-full ${maxWidth} bg-white/80 backdrop-blur-2xl rounded-3xl shadow-[0_28px_70px_-15px_rgba(23,26,56,0.24)] border border-white/85 overflow-hidden my-8`}
           >
-            <div className="flex items-start justify-between px-6 py-4 border-b border-[#EEF0F7] bg-[#F9FAFD]">
+            <div className="flex items-start justify-between px-6 py-4 border-b border-white/70 bg-white/55">
               <div>
                 <h2 className="font-display text-lg font-bold text-[#151722]">{title}</h2>
                 {subtitle && <p className="text-xs text-[#6E748C] mt-0.5">{subtitle}</p>}
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-full bg-white hover:bg-[#EFF1F7] border border-[#E6E8F2] text-[#6E748C] hover:text-[#151722] transition-colors"
+                className="p-2 rounded-full bg-white/75 hover:bg-white border border-white/85 text-[#6E748C] hover:text-[#151722] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />

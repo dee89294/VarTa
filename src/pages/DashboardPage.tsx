@@ -102,7 +102,7 @@ export function DashboardPage() {
           </Link>
           <Link
             to="/my-meetings"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F5F6FB] border border-[#DCE0F0] text-xs font-semibold text-[#151722] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-white/85 text-xs font-semibold text-[#151722] transition-colors shadow-2xs"
           >
             <Video className="h-4 w-4 text-[#4D4CEF]" />
             My Meetings
@@ -110,7 +110,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-rose-50 border border-[#DCE0F0] hover:border-rose-200 text-xs font-semibold text-[#5E647B] hover:text-rose-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white/70 hover:bg-rose-50/90 backdrop-blur-md border border-white/85 hover:border-rose-200 text-xs font-semibold text-[#5E647B] hover:text-rose-700 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             Logout

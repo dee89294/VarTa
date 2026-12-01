@@ -31,7 +31,7 @@ import {
   useRoomContext,
   useTracks,
 } from '@livekit/components-react'
-import { RoomEvent, Track } from 'livekit-client'
+import { LocalVideoTrack, RoomEvent, Track } from 'livekit-client'
 import '@livekit/components-styles'
 import {
   Check,
@@ -44,6 +44,7 @@ import {
   MoreHorizontal,
   PhoneOff,
   Power,
+  SwitchCamera,
   UserPlus,
   Users,
   Video,
@@ -60,6 +61,7 @@ import {
   FloatingChatPanel,
   FloatingParticipantsPanel,
   LayoutPopover,
+  MobileMorePopover,
   MoreSettingsPopover,
   type FloatingChatMessage,
   type MeetingViewMode,
@@ -73,7 +75,7 @@ type FocusedTarget =
   | { kind: 'participant'; participantIdentity: string }
 
 type ActiveRightPanel = 'chat' | 'participants' | 'add' | null
-type ActivePopover = 'layout' | 'more' | null
+type ActivePopover = 'layout' | 'more' | 'mobile_more' | null
 
 interface LiveKitRoomViewProps {
   serverUrl: string
@@ -220,6 +222,7 @@ function LiveKitStageInner({
   const [activePanel, setActivePanel] = useState<ActiveRightPanel>(null)
   const [activePopover, setActivePopover] = useState<ActivePopover>(null)
   const [mirrorLocal, setMirrorLocal] = useState(true)
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user')
 
   const [waitingQueue, setWaitingQueue] = useState<MeetingParticipant[]>([])
   const [dbParticipants, setDbParticipants] = useState<MeetingParticipant[]>([])
@@ -548,6 +551,53 @@ function LiveKitStageInner({
         title: 'Screen Share Cancelled',
         description: err instanceof Error ? err.message : 'Screen sharing permission denied.',
       })
+    }
+  }
+
+  /** Flips between front ('user') and rear ('environment') camera on mobile or cycles video devices. */
+  const handleFlipCamera = async () => {
+    if (busyControl) return
+    setBusyControl(true)
+    const nextFacing: 'user' | 'environment' = facingMode === 'user' ? 'environment' : 'user'
+    try {
+      const camPub = localParticipant.getTrackPublication(Track.Source.Camera)
+      const camTrack = camPub?.track
+      if (!isCameraEnabled || !camTrack) {
+        await localParticipant.setCameraEnabled(true)
+      }
+
+      const devices = navigator.mediaDevices?.enumerateDevices
+        ? (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput')
+        : []
+
+      if (devices.length >= 2) {
+        const currentId = room.getActiveDevice('videoinput') || camTrack?.mediaStreamTrack?.getSettings()?.deviceId
+        const currentIdx = devices.findIndex((d) => d.deviceId === currentId)
+        const nextDevice = devices[(currentIdx + 1) % devices.length]
+        await room.switchActiveDevice('videoinput', nextDevice.deviceId)
+        const label = nextDevice.label.toLowerCase()
+        const isRear = label.includes('back') || label.includes('rear') || label.includes('environment')
+        setFacingMode(isRear ? 'environment' : nextFacing)
+        setMirrorLocal(!isRear)
+        return
+      }
+
+      if (camTrack instanceof LocalVideoTrack) {
+        await camTrack.restartTrack({ facingMode: nextFacing })
+        setFacingMode(nextFacing)
+        setMirrorLocal(nextFacing === 'user')
+        return
+      }
+
+      toast({ type: 'info', title: 'Single camera detected', description: 'Only one camera is available on this device.' })
+    } catch (err) {
+      toast({
+        type: 'error',
+        title: 'Could not flip camera',
+        description: err instanceof Error ? err.message : 'Camera switch unavailable on this device.',
+      })
+    } finally {
+      setBusyControl(false)
     }
   }
 
@@ -899,10 +949,118 @@ function LiveKitStageInner({
             />
           )}
 
-          {/* Glassmorphism Pill Toolbar */}
+          {activePopover === 'mobile_more' && (
+            <MobileMorePopover
+              meetingTitle={meetingTitle}
+              meetingCode={meetingCode}
+              participantCount={participants.length}
+              waitingCount={isOrganizer ? waitingQueue.length : 0}
+              isOrganizer={isOrganizer}
+              isScreenShareEnabled={isScreenShareEnabled}
+              hasActiveScreenShare={hasActiveScreenShare}
+              viewMode={viewMode}
+              copiedLink={copiedLink}
+              ending={ending}
+              onToggleScreenShare={handleToggleScreenShare}
+              onOpenParticipants={() => togglePanel('participants')}
+              onOpenAddParticipants={() => togglePanel('add')}
+              onSelectLayout={handleSwitchViewMode}
+              onCopyInvite={handleCopyInvite}
+              onOpenSettings={() => setActivePopover('more')}
+              onEndMeeting={handleEndClick}
+              onClose={() => setActivePopover(null)}
+            />
+          )}
+
+          {/* Slim Single-Row Mobile Floating Pill Toolbar */}
+          <nav
+            aria-label="Mobile meeting controls"
+            className="flex sm:hidden flex-nowrap items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#10121C]/82 backdrop-blur-2xl border border-white/14 shadow-[0_16px_40px_-8px_rgba(0,0,0,0.9)]"
+          >
+            <button
+              type="button"
+              onClick={handleToggleMic}
+              aria-label={isMicrophoneEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
+              className={cn(
+                'h-9 w-9 rounded-full flex items-center justify-center transition-all active:scale-95',
+                isMicrophoneEnabled ? 'bg-white/12 text-white' : 'bg-rose-600 text-white'
+              )}
+            >
+              {isMicrophoneEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleCam}
+              aria-label={isCameraEnabled ? 'Turn Camera Off' : 'Turn Camera On'}
+              className={cn(
+                'h-9 w-9 rounded-full flex items-center justify-center transition-all active:scale-95',
+                isCameraEnabled ? 'bg-white/12 text-white' : 'bg-rose-600 text-white'
+              )}
+            >
+              {isCameraEnabled ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleFlipCamera}
+              aria-label="Flip Camera"
+              title="Flip Camera"
+              className="h-9 w-9 rounded-full bg-white/12 text-white flex items-center justify-center transition-all active:scale-95"
+            >
+              <SwitchCamera className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => togglePanel('chat')}
+              aria-label="Room Chat"
+              className={cn(
+                'relative h-9 w-9 rounded-full flex items-center justify-center transition-all active:scale-95',
+                activePanel === 'chat' ? 'bg-white text-[#121521]' : 'bg-white/12 text-white'
+              )}
+            >
+              <MessageSquare className="h-4 w-4" />
+              {unreadChatCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#4D4CEF] border border-[#0B0D14] text-[9px] font-bold text-white flex items-center justify-center">
+                  {unreadChatCount > 99 ? '99+' : unreadChatCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => togglePopover('mobile_more')}
+              aria-label="More Options"
+              className={cn(
+                'relative h-9 w-9 rounded-full flex items-center justify-center transition-all active:scale-95',
+                activePopover === 'mobile_more' || activePopover === 'more'
+                  ? 'bg-white text-[#121521]'
+                  : 'bg-white/12 text-white'
+              )}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+              {isOrganizer && waitingQueue.length > 0 && (
+                <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+              )}
+            </button>
+
+            <div className="w-px h-5 bg-white/15 mx-0.5" />
+
+            <button
+              type="button"
+              onClick={handleLeaveClick}
+              aria-label="Leave Call"
+              className="h-9 w-9 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-[0_6px_18px_rgba(225,29,72,0.45)] transition-all active:scale-95"
+            >
+              <PhoneOff className="h-4 w-4" />
+            </button>
+          </nav>
+
+          {/* Desktop Glassmorphism Single-Row Pill Toolbar */}
           <nav
             aria-label="Meeting controls"
-            className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#10121C]/78 backdrop-blur-2xl border border-white/12 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.85)]"
+            className="hidden sm:flex flex-nowrap items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-[#10121C]/78 backdrop-blur-2xl border border-white/12 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.85)]"
           >
             <BubbleControlButton
               label={isMicrophoneEnabled ? 'Mute Microphone' : 'Unmute Microphone'}

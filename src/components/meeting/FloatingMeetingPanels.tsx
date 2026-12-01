@@ -26,7 +26,9 @@ import {
   Maximize2,
   Mic,
   MicOff,
+  MonitorOff,
   MonitorUp,
+  Power,
   Send,
   Share2,
   SlidersHorizontal,
@@ -107,7 +109,7 @@ export function FloatingChatPanel({
   return (
     <aside
       aria-label="Room chat"
-      className="absolute top-3 bottom-24 right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[360px] z-30 rounded-3xl bg-[#0E111B]/88 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
+      className="absolute top-3 bottom-[74px] right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[360px] z-30 rounded-3xl bg-[#0E111B]/88 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
     >
       <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
         <div>
@@ -229,7 +231,7 @@ export function FloatingParticipantsPanel({
   return (
     <aside
       aria-label="Participants"
-      className="absolute top-3 bottom-24 right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[340px] z-30 rounded-3xl bg-[#0E111B]/88 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
+      className="absolute top-3 bottom-[74px] right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[340px] z-30 rounded-3xl bg-[#0E111B]/88 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
     >
       <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
@@ -422,7 +424,7 @@ export function FloatingAddParticipantsPanel({
   return (
     <aside
       aria-label="Add participants"
-      className="absolute top-3 bottom-24 right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[360px] z-30 rounded-3xl bg-[#0E111B]/90 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
+      className="absolute top-3 bottom-[74px] right-3 sm:top-4 sm:right-4 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[360px] z-30 rounded-3xl bg-[#0E111B]/90 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
     >
       <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
         <div className="min-w-0">
@@ -850,6 +852,211 @@ export function MoreSettingsPopover({
             {mirrorLocal ? 'On' : 'Off'}
           </span>
         </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Compact mobile action sheet anchored above the slim mobile control pill.
+ * Surfaces secondary actions (Participants, Invite/Waiting, Share Screen, Layout,
+ * Copy Link, Device Settings, and Host End Meeting) cleanly without crowding the screen.
+ */
+export function MobileMorePopover({
+  meetingTitle,
+  meetingCode,
+  participantCount,
+  waitingCount,
+  isOrganizer,
+  isScreenShareEnabled,
+  hasActiveScreenShare,
+  viewMode,
+  copiedLink,
+  ending,
+  onToggleScreenShare,
+  onOpenParticipants,
+  onOpenAddParticipants,
+  onSelectLayout,
+  onCopyInvite,
+  onOpenSettings,
+  onEndMeeting,
+  onClose,
+}: {
+  meetingTitle: string
+  meetingCode: string
+  participantCount: number
+  waitingCount: number
+  isOrganizer: boolean
+  isScreenShareEnabled: boolean
+  hasActiveScreenShare: boolean
+  viewMode: MeetingViewMode
+  copiedLink: boolean
+  ending: boolean
+  onToggleScreenShare: () => void
+  onOpenParticipants: () => void
+  onOpenAddParticipants: () => void
+  onSelectLayout: (mode: MeetingViewMode) => void
+  onCopyInvite: () => void
+  onOpenSettings: () => void
+  onEndMeeting: () => void
+  onClose: () => void
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-label="Mobile meeting options"
+      className="w-[calc(100vw-2rem)] max-w-xs rounded-3xl bg-[#10131F]/92 backdrop-blur-2xl border border-white/14 p-3.5 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.9)] text-white space-y-3"
+    >
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-white truncate">{meetingTitle}</p>
+          <p className="text-[10px] font-mono text-indigo-300 truncate">{meetingCode}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close menu"
+          className="h-7 w-7 rounded-full bg-white/8 flex items-center justify-center text-white/70"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {/* 2x2 Quick Tiles */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenParticipants()
+            onClose()
+          }}
+          className="flex items-center gap-2 p-2.5 rounded-2xl bg-white/7 hover:bg-white/12 border border-white/8 text-left"
+        >
+          <Users className="h-4 w-4 text-indigo-300 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-white">People</p>
+            <p className="text-[10px] text-white/50">{participantCount} in call</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAddParticipants()
+            onClose()
+          }}
+          className="relative flex items-center gap-2 p-2.5 rounded-2xl bg-white/7 hover:bg-white/12 border border-white/8 text-left"
+        >
+          <UserPlus className="h-4 w-4 text-indigo-300 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-white">Invite</p>
+            <p className="text-[10px] text-white/50">
+              {waitingCount > 0 ? `${waitingCount} waiting` : 'Share link'}
+            </p>
+          </div>
+          {waitingCount > 0 && (
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onToggleScreenShare()
+            onClose()
+          }}
+          className={cn(
+            'flex items-center gap-2 p-2.5 rounded-2xl border text-left',
+            isScreenShareEnabled
+              ? 'bg-[#4D4CEF]/30 border-[#6163F6]/50'
+              : 'bg-white/7 hover:bg-white/12 border-white/8'
+          )}
+        >
+          {isScreenShareEnabled ? (
+            <MonitorOff className="h-4 w-4 text-indigo-200 shrink-0" />
+          ) : (
+            <MonitorUp className="h-4 w-4 text-indigo-300 shrink-0" />
+          )}
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-white">
+              {isScreenShareEnabled ? 'Stop Share' : 'Share Screen'}
+            </p>
+            <p className="text-[10px] text-white/50">{isScreenShareEnabled ? 'Live' : 'Broadcast'}</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onCopyInvite}
+          className="flex items-center gap-2 p-2.5 rounded-2xl bg-white/7 hover:bg-white/12 border border-white/8 text-left"
+        >
+          {copiedLink ? (
+            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+          ) : (
+            <Copy className="h-4 w-4 text-indigo-300 shrink-0" />
+          )}
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-white">
+              {copiedLink ? 'Copied' : 'Copy Link'}
+            </p>
+            <p className="text-[10px] text-white/50">Quick share</p>
+          </div>
+        </button>
+      </div>
+
+      {/* Compact Layout Pills */}
+      <div className="flex items-center gap-1 p-1 rounded-full bg-white/6 border border-white/8">
+        {(
+          [
+            { mode: 'focus', label: 'Focus' },
+            { mode: 'gallery', label: 'Gallery' },
+            { mode: 'screen_share', label: 'Screen', disabled: !hasActiveScreenShare },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.mode}
+            type="button"
+            disabled={'disabled' in opt ? opt.disabled : false}
+            onClick={() => {
+              onSelectLayout(opt.mode)
+              onClose()
+            }}
+            className={cn(
+              'flex-1 py-1.5 rounded-full text-[11px] font-semibold transition-colors',
+              viewMode === opt.mode
+                ? 'bg-[#4D4CEF] text-white'
+                : 'text-white/70 hover:text-white disabled:opacity-35'
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-white/8 hover:bg-white/14 text-[11px] font-semibold text-white/90"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Audio &amp; Video
+        </button>
+
+        {isOrganizer && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              onEndMeeting()
+            }}
+            disabled={ending}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-red-700 hover:bg-red-600 text-[11px] font-semibold text-white disabled:opacity-50"
+          >
+            <Power className="h-3.5 w-3.5" />
+            {ending ? 'Ending...' : 'End for All'}
+          </button>
+        )}
       </div>
     </div>
   )

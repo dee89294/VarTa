@@ -223,8 +223,8 @@ export function MeetingParticipantTile({
           'absolute flex items-center justify-between gap-2 pointer-events-none transition-all duration-200',
           isFullStage
             ? cn(
-                'left-4 sm:left-5 right-4 sm:right-auto',
-                avoidBottomToolbar ? 'bottom-24 md:bottom-5' : 'bottom-5'
+                'left-3 sm:left-5 right-3 sm:right-auto',
+                avoidBottomToolbar ? 'bottom-[70px] sm:bottom-5' : 'bottom-4 sm:bottom-5'
               )
             : isSidebar
               ? 'bottom-1.5 left-1.5 right-1.5'
@@ -233,11 +233,20 @@ export function MeetingParticipantTile({
       >
         <div
           className={cn(
-            'inline-flex items-center gap-2 rounded-full bg-[#11131E]/85 backdrop-blur-md border border-white/10 min-w-0',
-            isFullStage ? 'px-3 py-1.5 max-w-[85vw] sm:max-w-[320px]' : isSidebar ? 'px-2 py-0.5 max-w-[78%]' : 'px-3 py-1 max-w-[82%]'
+            'inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#11131E]/85 backdrop-blur-md border border-white/10 min-w-0',
+            isFullStage
+              ? 'px-2.5 py-1 sm:px-3 sm:py-1.5 max-w-[82vw] sm:max-w-[320px]'
+              : isSidebar
+                ? 'px-2 py-0.5 max-w-[78%]'
+                : 'px-3 py-1 max-w-[82%]'
           )}
         >
-          <span className={cn('font-semibold text-white truncate', isSidebar ? 'text-[10px]' : 'text-xs')}>
+          <span
+            className={cn(
+              'font-semibold text-white truncate',
+              isSidebar ? 'text-[10px]' : isFullStage ? 'text-[11px] sm:text-xs' : 'text-xs'
+            )}
+          >
             {displayName}
             {isLocal ? ' (You)' : ''}
           </span>
@@ -342,7 +351,7 @@ export function MeetingScreenShareTile({
           'absolute flex items-center gap-1.5 rounded-full bg-[#11131E]/85 backdrop-blur-md border border-white/10 pointer-events-none transition-all duration-200',
           isSidebar
             ? 'bottom-1.5 left-1.5 right-1.5 px-2 py-0.5 text-[10px]'
-            : cn('left-4 sm:left-5 px-3 py-1.5 text-xs', avoidBottomToolbar ? 'bottom-24 md:bottom-5' : 'bottom-5')
+            : cn('left-3 sm:left-5 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs', avoidBottomToolbar ? 'bottom-[70px] sm:bottom-5' : 'bottom-4 sm:bottom-5')
         )}
       >
         <MonitorUp className={cn('text-indigo-400 shrink-0', isSidebar ? 'h-3 w-3' : 'h-3.5 w-3.5')} />

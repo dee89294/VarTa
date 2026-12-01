@@ -68,7 +68,7 @@ export function HomePage() {
             <>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#F5F6FB] border border-[#DFE3F2] text-xs font-semibold text-[#151722] transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-white/85 text-xs font-semibold text-[#151722] transition-colors shadow-2xs"
               >
                 <LogIn className="h-3.5 w-3.5 text-[#4D4CEF]" />
                 Login
@@ -89,7 +89,7 @@ export function HomePage() {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-14 flex items-center">
         <div className="w-full grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E7F2] text-xs font-semibold text-[#4D4CEF] shadow-2xs">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/85 text-xs font-semibold text-[#4D4CEF] shadow-2xs">
               <Video className="h-3.5 w-3.5" />
               Crystal-clear HD meetings powered by LiveKit Cloud
             </span>
